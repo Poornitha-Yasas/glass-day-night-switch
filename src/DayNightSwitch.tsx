@@ -24,19 +24,19 @@ const FLICK_VELOCITY = 1.1;
 // 3-stop luminous neon palette: Electric Blue (Night) -> Periwinkle-Pearl (Mid) -> Molten Amber (Day)
 const NEON_CORE_NIGHT: RGB = [248, 251, 255];
 const NEON_CORE_MID: RGB = [255, 247, 252];
-const NEON_CORE_DAY: RGB = [255, 250, 224];
+const NEON_CORE_DAY: RGB = [255, 251, 214];
 
 const NEON_MID_NIGHT: RGB = [134, 164, 255];
 const NEON_MID_MID: RGB = [204, 158, 255];
-const NEON_MID_DAY: RGB = [255, 192, 64];
+const NEON_MID_DAY: RGB = [255, 206, 72];
 
 const NEON_GLOW_NIGHT: RGB = [82, 118, 255];
 const NEON_GLOW_MID: RGB = [206, 138, 255];
-const NEON_GLOW_DAY: RGB = [244, 164, 28];
+const NEON_GLOW_DAY: RGB = [248, 178, 46];
 
 const WASH_NIGHT: RGB = [142, 170, 255];
 const WASH_MID: RGB = [198, 156, 255];
-const WASH_DAY: RGB = [255, 186, 56];
+const WASH_DAY: RGB = [255, 192, 68];
 
 function clamp(value: number, min: number, max: number): number {
   if (value < min) return min;
@@ -125,8 +125,9 @@ export function DayNightSwitch({ isDay, onChange, stageRef }: DayNightSwitchProp
     const scaleY = (1 - stretch * 0.36) * pressScale;
 
     // Swinging neon edge light sweeps clockwise over the top:
-    // 216deg (bottom-left L-edge in Night) -> 360deg (top) -> 432deg / 72deg (upper-right in Day)
-    const angleDeg = 216 + t * 216;
+    // 216deg (bottom-left L-edge in Night, untouched) -> 360deg (top) -> 446deg / 86deg (right edge in Day)
+    const angleDeg = 216 + t * 230;
+    const beamAngleDeg = 216 + t * 214;
     const angleRad = (angleDeg * Math.PI) / 180;
     const lightX = 50 + 50 * Math.sin(angleRad);
     const lightY = 50 - 50 * Math.cos(angleRad);
@@ -149,6 +150,11 @@ export function DayNightSwitch({ isDay, onChange, stageRef }: DayNightSwitchProp
     const cornerHot = lerp(0.18, 0.12, t);
     const cornerMid = lerp(0.26, 0.34, t);
 
+    const rimR = p.knobSize * lerp(0.84, 0.67, t);
+    const haloR = p.knobSize * lerp(0.86, 0.69, t);
+    const contourR = p.knobSize * lerp(0.92, 0.72, t);
+    const channelR = p.knobSize * lerp(0.78, 0.66, t);
+
     if (stage) {
       stage.style.setProperty('--t', t.toFixed(4));
     }
@@ -160,10 +166,15 @@ export function DayNightSwitch({ isDay, onChange, stageRef }: DayNightSwitchProp
       style.setProperty('--scale-x', scaleX.toFixed(4));
       style.setProperty('--scale-y', scaleY.toFixed(4));
       style.setProperty('--light-angle', `${angleDeg.toFixed(2)}deg`);
+      style.setProperty('--beam-angle', `${beamAngleDeg.toFixed(2)}deg`);
       style.setProperty('--light-x', `${lightX.toFixed(2)}%`);
       style.setProperty('--light-y', `${lightY.toFixed(2)}%`);
       style.setProperty('--track-lx', `${trackLx.toFixed(2)}px`);
       style.setProperty('--track-ly', `${trackLy.toFixed(2)}px`);
+      style.setProperty('--rim-r', `${rimR.toFixed(2)}px`);
+      style.setProperty('--halo-r', `${haloR.toFixed(2)}px`);
+      style.setProperty('--contour-r', `${contourR.toFixed(2)}px`);
+      style.setProperty('--channel-r', `${channelR.toFixed(2)}px`);
       style.setProperty('--neon-core', rgbCss(core));
       style.setProperty('--neon-core-rgb', rgbTriplet(core));
       style.setProperty('--neon-mid', rgbCss(mid));
