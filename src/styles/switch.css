@@ -141,7 +141,7 @@ body {
 .day-night-switch {
   --switch-w: clamp(244px, 34vw, 314px);
   --switch-h: calc(var(--switch-w) * 0.495);
-  --pad: calc(var(--switch-h) * 0.045);
+  --pad: calc(var(--switch-h) * 0.035);
   --knob-size: calc(var(--switch-h) - var(--pad) * 2);
   --travel: calc(var(--switch-w) - var(--knob-size) - var(--pad) * 2);
   --knob-radius: calc(var(--knob-size) * 0.265);
@@ -282,12 +282,12 @@ body {
 
 .track-contour-bloom {
   position: absolute;
-  inset: -5px;
-  padding: 6.5px;
-  border-radius: calc(var(--track-radius) + 5px);
+  inset: -3px;
+  padding: 5px;
+  border-radius: calc(var(--track-radius) + 3px);
   background: radial-gradient(
     ellipse var(--contour-r) var(--contour-r) at
-      calc(var(--track-lx) + 5px) calc(var(--track-ly) + 5px),
+      calc(var(--track-lx) + 3px) calc(var(--track-ly) + 3px),
     var(--neon-core) 0%,
     var(--neon-mid) 36%,
     var(--neon-glow) 66%,
@@ -315,12 +315,12 @@ body {
 
 .track-rim-halo {
   position: absolute;
-  inset: -2px;
-  padding: 3.5px;
-  border-radius: calc(var(--track-radius) + 2px);
+  inset: -0.5px;
+  padding: 2.6px;
+  border-radius: calc(var(--track-radius) + 0.5px);
   background: radial-gradient(
     ellipse var(--halo-r) var(--halo-r) at
-      calc(var(--track-lx) + 2px) calc(var(--track-ly) + 2px),
+      calc(var(--track-lx) + 0.5px) calc(var(--track-ly) + 0.5px),
     var(--neon-core) 0%,
     var(--neon-mid) 38%,
     var(--neon-glow) 66%,
@@ -339,18 +339,17 @@ body {
 /* Crisp white-hot filament wrapping the outer track perimeter */
 .track-rim-core {
   position: absolute;
-  inset: -0.5px;
+  inset: 0;
   padding: calc(1.55px + var(--t) * 0.55px);
-  border-radius: calc(var(--track-radius) + 0.5px);
+  border-radius: var(--track-radius);
   pointer-events: none;
   z-index: 6;
   opacity: 1;
   background: radial-gradient(
-    ellipse var(--rim-r) var(--rim-r) at
-      calc(var(--track-lx) + 0.5px) calc(var(--track-ly) + 0.5px),
+    ellipse var(--rim-r) var(--rim-r) at var(--track-lx) var(--track-ly),
     var(--neon-core) 0%,
-    var(--neon-mid) 36%,
-    var(--neon-glow) 68%,
+    var(--neon-mid) 32%,
+    var(--neon-glow) 66%,
     transparent 94%
   );
   -webkit-mask:
@@ -407,14 +406,14 @@ body {
 .conic-rotor--core {
   background: conic-gradient(
     from 0deg,
-    #ffffff 0deg,
+    var(--neon-core) 0deg,
     var(--neon-core) 26deg,
     var(--neon-mid) 60deg,
     transparent 96deg,
     transparent 264deg,
     var(--neon-mid) 300deg,
     var(--neon-core) 334deg,
-    #ffffff 360deg
+    var(--neon-core) 360deg
   );
 }
 
@@ -425,7 +424,7 @@ body {
   pointer-events: none;
   z-index: 3;
   filter: blur(4px);
-  opacity: 0.88;
+  opacity: calc(0.88 - var(--t) * 0.38);
 }
 
 .knob-rim-halo {
@@ -452,7 +451,7 @@ body {
   border-radius: calc(var(--knob-radius) + 0.75px);
   overflow: hidden;
   z-index: 4;
-  opacity: 0.96;
+  opacity: calc(0.96 - var(--t) * 0.34);
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
@@ -527,9 +526,9 @@ body {
     rgba(235, 231, 223, 0.92) 100%
   );
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 1),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.92),
-    inset -1px -1px 2px rgba(180, 152, 108, 0.16);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset -1px -1px 2px rgba(180, 152, 108, 0.18);
 }
 
 .conic-rotor--bleed {

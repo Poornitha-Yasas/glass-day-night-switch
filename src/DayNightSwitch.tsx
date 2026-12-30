@@ -216,10 +216,9 @@ export function DayNightSwitch({ isDay, onChange, stageRef }: DayNightSwitchProp
 
     const btnRect = btn.getBoundingClientRect();
     const knobRect = knob.getBoundingClientRect();
-    const styles = getComputedStyle(btn);
-    const pad = parseFloat(styles.getPropertyValue('--pad')) || 9;
 
-    const knobSize = Math.max(64, parseFloat(styles.getPropertyValue('--knob-size')) || knobRect.width);
+    const pad = knob.offsetLeft > 0 ? knob.offsetLeft : btnRect.height * 0.035;
+    const knobSize = Math.max(64, knob.offsetWidth || knobRect.width);
     const travelPx = Math.max(1, btnRect.width - knobSize - pad * 2);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
