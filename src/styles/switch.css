@@ -1,0 +1,691 @@
+:root {
+  color-scheme: light dark;
+  --t: 0;
+  --focus-ring: #9bb4ff;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+  color-scheme: dark;
+  --t: 0;
+  --focus-ring: #9bb4ff;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
+  --t: 1;
+  --focus-ring: #b45309;
+}
+
+:root[data-theme='day'] {
+  --t: 1;
+  --focus-ring: #b45309;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  overflow-x: hidden;
+  background-color: #14151b;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:root[data-theme='day'] body {
+  background-color: #e4e2dc;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Full-viewport centered stage */
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  width: 100%;
+  padding: 32px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Dual-layer crossfading backdrops synced directly to spring progress --t */
+.backdrop,
+.ambient,
+.stage-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.backdrop--night {
+  z-index: -4;
+  opacity: calc(1 - var(--t));
+  background: radial-gradient(
+    ellipse 86% 78% at 46% 52%,
+    #1f222c 0%,
+    #161820 48%,
+    #0e1015 100%
+  );
+  will-change: opacity;
+}
+
+.backdrop--day {
+  z-index: -4;
+  opacity: var(--t);
+  background: radial-gradient(
+    ellipse 88% 78% at 54% 48%,
+    #eceae4 0%,
+    #e3e1da 54%,
+    #d6d3ca 100%
+  );
+  will-change: opacity;
+}
+
+/* Subtle asymmetric studio ambient light pools behind the hero switch */
+.ambient--night {
+  z-index: -3;
+  opacity: calc(1 - var(--t));
+  background: radial-gradient(
+    circle 360px at calc(50% - 92px) calc(50% + 46px),
+    rgba(96, 128, 255, 0.14) 0%,
+    rgba(72, 98, 224, 0.04) 44%,
+    transparent 74%
+  );
+  will-change: opacity;
+}
+
+.ambient--day {
+  z-index: -3;
+  opacity: var(--t);
+  background: radial-gradient(
+    circle 260px at calc(50% + 92px) calc(50% - 28px),
+    rgba(255, 190, 68, 0.28) 0%,
+    rgba(245, 172, 48, 0.08) 44%,
+    transparent 74%
+  );
+  will-change: opacity;
+}
+
+/* Ultra-fine film grain to keep matte studio gradients velvety and band-free */
+.stage-grain {
+  z-index: -2;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Hero switch container */
+.day-night-switch {
+  --switch-w: clamp(244px, 34vw, 314px);
+  --switch-h: calc(var(--switch-w) * 0.495);
+  --pad: calc(var(--switch-h) * 0.045);
+  --knob-size: calc(var(--switch-h) - var(--pad) * 2);
+  --travel: calc(var(--switch-w) - var(--knob-size) - var(--pad) * 2);
+  --knob-radius: calc(var(--knob-size) * 0.265);
+  --track-radius: calc(var(--knob-radius) + var(--pad));
+
+  --t: 0;
+  --knob-x: 0;
+  --scale-x: 1;
+  --scale-y: 1;
+  --light-angle: 216deg;
+  --light-x: 20.61%;
+  --light-y: 90.45%;
+  --track-lx: 31px;
+  --track-ly: 141px;
+  --neon-core: rgb(248 251 255);
+  --neon-core-rgb: 248, 251, 255;
+  --neon-mid: rgb(134 164 255);
+  --neon-glow: rgb(82 118 255);
+  --neon-wash-rgb: 142, 170, 255;
+  --beam-peak: 0.42;
+  --beam-mid: 0.2;
+  --beam-soft: 0.05;
+  --corner-hot: 0.18;
+  --corner-mid: 0.26;
+
+  position: relative;
+  display: block;
+  width: var(--switch-w);
+  height: var(--switch-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--track-radius);
+  background: transparent;
+  overflow: visible;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  appearance: none;
+  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.day-night-switch:active {
+  cursor: grabbing;
+}
+
+.day-night-switch:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 10px;
+}
+
+/* Restrained ambient outer spill behind the track */
+.track-outer-bloom {
+  position: absolute;
+  inset: -64px;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(22px);
+  opacity: calc(0.34 + var(--t) * 0.24);
+  background: radial-gradient(
+    ellipse calc(76px + var(--t) * 46px) calc(74px + var(--t) * 44px) at
+      calc(var(--track-lx) + 64px) calc(var(--track-ly) + 64px),
+    var(--neon-mid) 0%,
+    var(--neon-glow) 30%,
+    rgba(var(--neon-wash-rgb), calc(0.28 + var(--t) * 0.14)) 58%,
+    transparent 100%
+  );
+  will-change: background, opacity;
+}
+
+/* Dual-layer track shell */
+.track {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--track-radius);
+  pointer-events: none;
+  z-index: 1;
+  will-change: opacity;
+}
+
+.track--night {
+  opacity: calc(1 - var(--t));
+  background: linear-gradient(180deg, #030406 0%, #050608 65%, #07080c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 10px 26px rgba(0, 0, 0, 0.94),
+    inset 0 2px 4px rgba(0, 0, 0, 0.96),
+    0 1px 0 rgba(255, 255, 255, 0.045),
+    0 24px 48px -18px rgba(0, 0, 0, 0.72);
+}
+
+.track--day {
+  opacity: var(--t);
+  background: linear-gradient(180deg, #f4f4f2 0%, #eaeae6 100%);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-top-color: rgba(0, 0, 0, 0.24);
+  border-left-color: rgba(0, 0, 0, 0.24);
+  border-right-color: transparent;
+  box-shadow:
+    0 16px 30px -6px rgba(28, 24, 18, 0.34),
+    0 6px 12px -2px rgba(28, 24, 18, 0.2),
+    inset 0.75px 0.75px 0 rgba(0, 0, 0, 0.22),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.07);
+}
+
+/* Recessed gutter illumination sitting inside the outer track rim behind the knob */
+.track-channel-glow {
+  position: absolute;
+  inset: 1px;
+  border-radius: calc(var(--track-radius) - 1px);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(
+    ellipse calc(var(--knob-size) * 0.78) calc(var(--knob-size) * 0.78) at
+      var(--track-lx) var(--track-ly),
+    rgba(var(--neon-core-rgb), 0.74) 0%,
+    rgba(var(--neon-wash-rgb), 0.62) 34%,
+    rgba(var(--neon-wash-rgb), 0.18) 64%,
+    transparent 88%
+  );
+}
+
+/* Medium shape-hugging outer bloom — blur sits on parent so mask runs BEFORE blur */
+.track-contour-bloom-blur {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  filter: blur(10px);
+  opacity: calc(0.76 - var(--t) * 0.14);
+}
+
+.track-contour-bloom {
+  position: absolute;
+  inset: -5px;
+  padding: 6.5px;
+  border-radius: calc(var(--track-radius) + 5px);
+  background: radial-gradient(
+    ellipse calc(var(--knob-size) * 0.92) calc(var(--knob-size) * 0.92) at
+      calc(var(--track-lx) + 5px) calc(var(--track-ly) + 5px),
+    var(--neon-core) 0%,
+    var(--neon-mid) 36%,
+    var(--neon-glow) 66%,
+    transparent 96%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* Outer track neon rim halo hugging the outer rail — blur sits on parent */
+.track-rim-halo-blur {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  filter: blur(4.5px);
+  opacity: 0.92;
+}
+
+.track-rim-halo {
+  position: absolute;
+  inset: -2px;
+  padding: 3.5px;
+  border-radius: calc(var(--track-radius) + 2px);
+  background: radial-gradient(
+    ellipse calc(var(--knob-size) * 0.86) calc(var(--knob-size) * 0.86) at
+      calc(var(--track-lx) + 2px) calc(var(--track-ly) + 2px),
+    var(--neon-core) 0%,
+    var(--neon-mid) 38%,
+    var(--neon-glow) 66%,
+    transparent 96%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* Crisp white-hot filament wrapping the outer track perimeter */
+.track-rim-core {
+  position: absolute;
+  inset: -0.5px;
+  padding: 1.55px;
+  border-radius: calc(var(--track-radius) + 0.5px);
+  pointer-events: none;
+  z-index: 6;
+  opacity: 1;
+  background: radial-gradient(
+    ellipse calc(var(--knob-size) * 0.84) calc(var(--knob-size) * 0.84) at
+      calc(var(--track-lx) + 0.5px) calc(var(--track-ly) + 0.5px),
+    var(--neon-core) 0%,
+    var(--neon-mid) 44%,
+    var(--neon-glow) 72%,
+    transparent 94%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* Spring-driven sliding knob assembly */
+.knob {
+  position: absolute;
+  top: var(--pad);
+  left: var(--pad);
+  width: var(--knob-size);
+  height: var(--knob-size);
+  border-radius: var(--knob-radius);
+  z-index: 3;
+  transform: translate3d(calc(var(--knob-x) * var(--travel)), 0, 0)
+    scale(var(--scale-x), var(--scale-y));
+  transform-origin: 50% 50%;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Rotating inner conic disc so the light swings smoothly on the GPU compositor */
+.conic-rotor {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 190%;
+  height: 190%;
+  transform: translate(-50%, -50%) rotate(var(--light-angle));
+  will-change: transform;
+}
+
+.conic-rotor--halo {
+  background: conic-gradient(
+    from 0deg,
+    var(--neon-core) 0deg,
+    var(--neon-mid) 28deg,
+    var(--neon-glow) 60deg,
+    transparent 104deg,
+    transparent 256deg,
+    var(--neon-glow) 300deg,
+    var(--neon-mid) 332deg,
+    var(--neon-core) 360deg
+  );
+}
+
+.conic-rotor--core {
+  background: conic-gradient(
+    from 0deg,
+    #ffffff 0deg,
+    var(--neon-core) 26deg,
+    var(--neon-mid) 60deg,
+    transparent 96deg,
+    transparent 264deg,
+    var(--neon-mid) 300deg,
+    var(--neon-core) 334deg,
+    #ffffff 360deg
+  );
+}
+
+/* Secondary concentric knob rim halo — blur sits on parent so mask runs first */
+.knob-rim-halo-blur {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  filter: blur(4px);
+  opacity: 0.88;
+}
+
+.knob-rim-halo {
+  position: absolute;
+  inset: -3.5px;
+  padding: 4px;
+  border-radius: calc(var(--knob-radius) + 3.5px);
+  overflow: hidden;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* Secondary concentric knob specular filament (keeps glowing channel visible) */
+.knob-rim-core {
+  position: absolute;
+  inset: -0.75px;
+  padding: 1.8px;
+  border-radius: calc(var(--knob-radius) + 0.75px);
+  overflow: hidden;
+  z-index: 4;
+  opacity: 0.96;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* Sculpted knob elevation shadows */
+.knob-shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--knob-radius);
+  z-index: 1;
+  will-change: opacity;
+}
+
+.knob-shadow--night {
+  opacity: calc(1 - var(--t));
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.72),
+    4px 0 18px rgba(0, 0, 0, 0.56);
+}
+
+.knob-shadow--day {
+  opacity: var(--t);
+  box-shadow:
+    -5px 7px 15px rgba(24, 20, 14, 0.26),
+    -1.5px 2.5px 5px rgba(24, 20, 14, 0.16);
+}
+
+/* Frosted optical glass body */
+.knob-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--knob-radius);
+  overflow: hidden;
+  z-index: 2;
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+}
+
+.knob-face {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--knob-radius);
+  will-change: opacity;
+}
+
+.knob-face--night {
+  opacity: calc(1 - var(--t));
+  background: linear-gradient(
+    142deg,
+    rgba(94, 98, 110, 0.56) 0%,
+    rgba(56, 60, 70, 0.66) 50%,
+    rgba(30, 33, 42, 0.82) 100%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+    inset 0 1px 1px rgba(255, 255, 255, 0.32),
+    inset 0 -10px 24px rgba(10, 12, 18, 0.4);
+}
+
+.knob-face--day {
+  opacity: var(--t);
+  background: linear-gradient(
+    142deg,
+    rgba(252, 251, 248, 0.99) 0%,
+    rgba(246, 244, 239, 0.96) 56%,
+    rgba(235, 231, 223, 0.92) 100%
+  );
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.92),
+    inset -1px -1px 2px rgba(180, 152, 108, 0.16);
+}
+
+.conic-rotor--bleed {
+  background: conic-gradient(
+    from 0deg,
+    var(--neon-core) 0deg,
+    rgba(var(--neon-wash-rgb), 0.95) 34deg,
+    rgba(var(--neon-wash-rgb), 0.52) 66deg,
+    transparent 102deg,
+    transparent 258deg,
+    rgba(var(--neon-wash-rgb), 0.52) 294deg,
+    rgba(var(--neon-wash-rgb), 0.95) 326deg,
+    var(--neon-core) 360deg
+  );
+}
+
+/* Inset edge-bleed ring refracting evenly along the knob's lit contour — blur sits on parent */
+.knob-edge-bleed-blur {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter: blur(11px);
+  opacity: calc(0.92 - var(--t) * 0.22);
+}
+
+.knob-edge-bleed {
+  position: absolute;
+  inset: -3px;
+  padding: 17px;
+  border-radius: calc(var(--knob-radius) + 2px);
+  overflow: hidden;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* Directional diagonal glass refraction plane slicing inward from the lit edge */
+.knob-refraction-beam {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--knob-radius);
+  background: linear-gradient(
+    calc(var(--light-angle) + 180deg),
+    rgba(var(--neon-wash-rgb), var(--beam-peak)) 0%,
+    rgba(var(--neon-wash-rgb), var(--beam-mid)) 26%,
+    rgba(var(--neon-wash-rgb), var(--beam-soft)) 43%,
+    transparent 58%
+  );
+  pointer-events: none;
+}
+
+/* Concentrated edge/corner bounce glow anchored to the swinging light */
+.knob-inner-wash {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--knob-radius);
+  background: radial-gradient(
+    ellipse 72% 76% at var(--light-x) var(--light-y),
+    rgba(var(--neon-core-rgb), var(--corner-hot)) 0%,
+    rgba(var(--neon-wash-rgb), var(--corner-mid)) 34%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+
+/* Subtle diagonal glass sheen matching studio overhead fill */
+.knob-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--knob-radius);
+  opacity: calc(1 - var(--t) * 0.55);
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.03) 34%,
+    transparent 52%
+  );
+  pointer-events: none;
+}
+
+/* Crisp single-canvas pixel moon/sun layer */
+.knob-canvas {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Subtle hover lift for desktop fine pointers */
+@media (hover: hover) and (pointer: fine) {
+  .day-night-switch:hover {
+    transform: translateY(-1px);
+  }
+
+  .day-night-switch:active {
+    transform: translateY(0);
+  }
+}
+
+/* Windows High Contrast / Forced Colors fallback */
+@media (forced-colors: active) {
+  .track--night,
+  .track--day {
+    opacity: 1;
+    background: Canvas;
+    border: 2px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .knob-glass {
+    background: ButtonFace;
+    border: 2px solid Highlight;
+    forced-color-adjust: none;
+  }
+
+  .track-outer-bloom,
+  .track-channel-glow,
+  .track-contour-bloom-blur,
+  .track-rim-halo-blur,
+  .track-rim-core,
+  .knob-rim-halo-blur,
+  .knob-rim-core,
+  .knob-shadow,
+  .knob-edge-bleed-blur,
+  .knob-refraction-beam,
+  .knob-inner-wash,
+  .knob-sheen {
+    display: none;
+  }
+
+  .day-night-switch:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 8px;
+  }
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .day-night-switch {
+    transition: none;
+  }
+
+  .day-night-switch:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .stage {
+    padding: 20px;
+  }
+
+  .day-night-switch {
+    --switch-w: min(286px, calc(100vw - 48px));
+  }
+}
